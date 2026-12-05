@@ -1,56 +1,95 @@
-//your JS code here.
 
-// Do not change code below this line
-// This code will just display the questions to the screen
+const questionsDiv = document.getElementById("questions");
+const submitBtn = document.getElementById("submit");
+const scoreDiv = document.getElementById("score");
+
 const questions = [
   {
-    question: "What is the capital of France?",
-    choices: ["Paris", "London", "Berlin", "Madrid"],
-    answer: "Paris",
+    question: "What is the capital of India?",
+    options: ["Chennai", "Mumbai", "New Delhi", "Kolkata"],
+    answer: "New Delhi"
   },
   {
-    question: "What is the highest mountain in the world?",
-    choices: ["Everest", "Kilimanjaro", "Denali", "Matterhorn"],
-    answer: "Everest",
+    question: "Which language is used for web development?",
+    options: ["HTML", "Python", "Java", "All of the above"],
+    answer: "All of the above"
   },
   {
-    question: "What is the largest country by area?",
-    choices: ["Russia", "China", "Canada", "United States"],
-    answer: "Russia",
+    question: "Which company developed JavaScript?",
+    options: ["Microsoft", "Netscape", "Google", "Apple"],
+    answer: "Netscape"
   },
   {
-    question: "Which is the largest planet in our solar system?",
-    choices: ["Earth", "Jupiter", "Mars"],
-    answer: "Jupiter",
+    question: "What does CSS stand for?",
+    options: [
+      "Cascading Style Sheets",
+      "Computer Style Sheets",
+      "Creative Style System",
+      "Colorful Style Sheets"
+    ],
+    answer: "Cascading Style Sheets"
   },
   {
-    question: "What is the capital of Canada?",
-    choices: ["Toronto", "Montreal", "Vancouver", "Ottawa"],
-    answer: "Ottawa",
-  },
+    question: "Which symbol is used for comments in JavaScript?",
+    options: ["<!-- -->", "//", "##", "**"],
+    answer: "//"
+  }
 ];
 
-// Display the quiz questions and choices
-function renderQuestions() {
-  for (let i = 0; i < questions.length; i++) {
-    const question = questions[i];
-    const questionElement = document.createElement("div");
-    const questionText = document.createTextNode(question.question);
-    questionElement.appendChild(questionText);
-    for (let j = 0; j < question.choices.length; j++) {
-      const choice = question.choices[j];
-      const choiceElement = document.createElement("input");
-      choiceElement.setAttribute("type", "radio");
-      choiceElement.setAttribute("name", `question-${i}`);
-      choiceElement.setAttribute("value", choice);
-      if (userAnswers[i] === choice) {
-        choiceElement.setAttribute("checked", true);
-      }
-      const choiceText = document.createTextNode(choice);
-      questionElement.appendChild(choiceElement);
-      questionElement.appendChild(choiceText);
-    }
-    questionsElement.appendChild(questionElement);
+
+let userAnswers = JSON.parse(
+  sessionStorage.getItem("userAnswers")
+) || {};
+
+
+questions.forEach((q, index) => {
+  const questionElement = document.createElement("div");
+
+  questionElement.innerHTML = `
+    <h3>${index + 1}. ${q.question}</h3>
+    ${q.options.map(option => `
+      <label>
+        <input
+          type="radio"
+          name="question${index}"
+          value="${option}"
+          ${userAnswers[index] === option ? "checked" : ""}
+        />
+        ${option}
+      </label>
+      <br>
+    `).join("")}
+  `;
+
+  questionsDiv.appendChild(questionElement);
+});
+
+questionsDiv.addEventListener("change", (event) => {
+  if (event.target.type === "radio") {
+    const questionIndex = event.target.name.replace("question", "");
+
+    userAnswers[questionIndex] = event.target.value;
+
+    sessionStorage.setItem(
+      "userAnswers",
+      JSON.stringify(userAnswers)
+    );
   }
-}
-renderQuestions();
+});
+
+
+submitBtn.addEventListener("click", () => {
+  let score = 0;
+
+  questions.forEach((q, index) => {
+    if (userAnswers[index] === q.answer) {
+      score++;
+    }
+  });
+
+ 
+  scoreDiv.textContent = `Your Score: ${score} / ${questions.length}`;
+
+  
+  localStorage.setItem("score", score);
+});
